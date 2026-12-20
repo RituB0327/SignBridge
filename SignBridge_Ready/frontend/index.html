@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignBridge — ISL Communication</title>
+<link rel="stylesheet" href="/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brandmark">🤟</span><span>SignBridge</span></div>
+  <nav>
+    <a href="#translate">Translate</a>
+    <a href="#daily">Daily Practice</a>
+    <a href="#trainer">AI Trainer</a>
+    <a href="#learn">Learn</a>
+    <a href="#emergency">Emergency</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <div class="eyebrow">INDIAN SIGN LANGUAGE • AI PROTOTYPE</div>
+    <h1>Communication without barriers.</h1>
+    <p>Practice common ISL phrases, use your camera for landmark-based recognition, and turn recognized signs into text and speech.</p>
+    <div class="hero-actions">
+      <button class="primary" onclick="document.getElementById('translate').scrollIntoView({behavior:'smooth'})">Start translating</button>
+      <button onclick="document.getElementById('daily').scrollIntoView({behavior:'smooth'})">Daily practice</button>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-icon">🤟</div>
+    <strong>Learn • Practice • Communicate</strong>
+    <span>Built as a student-friendly ISL project.</span>
+  </div>
+</section>
+
+<section id="translate" class="panel">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">LIVE TRANSLATION</div>
+      <h2>Real-time sign recognition</h2>
+      <p>Allow camera access and keep your hand clearly inside the frame. The AI Trainer learns movement across multiple frames. Basic static shapes are available immediately; meaningful ISL phrases should be trained with your own camera examples.</p>
+    </div>
+    <span id="status" class="status">Camera off</span>
+  </div>
+
+  <div class="translator-grid">
+    <div class="camera-box">
+      <video id="video" autoplay playsinline></video>
+      <canvas id="canvas"></canvas>
+      <div id="hint" class="camera-hint">Click “Enable camera” to begin.</div>
+    </div>
+
+    <div class="result-box">
+      <div class="label">Detected sign</div>
+      <div id="detected" class="detected">—</div>
+
+      <div class="confidence-row"><span>Confidence</span><strong id="confidence">0%</strong></div>
+      <div class="progress"><div id="bar"></div></div>
+
+      <div class="sentence-box">
+        <div class="label">Sentence</div>
+        <div id="sentence">Your signs will appear here.</div>
+      </div>
+
+      <div class="button-row">
+        <button id="start" class="primary">Enable camera</button>
+        <button id="speak">🔊 Speak</button>
+        <button id="clear">Clear</button>
+      </div>
+
+      <div class="notice">Recognition uses a sequence model trained locally from your own ISL examples. This avoids falsely calling a random hand shape “HELP” or “THANK YOU”. Record 3–5 examples per phrase for reliable results.</div>
+    </div>
+  </div>
+</section>
+
+<section id="trainer" class="trainer-section panel">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">PERSONAL ISL AI TRAINER</div>
+      <h2>Teach SignBridge your signs</h2>
+      <p>Record real ISL examples from your camera. The app learns the movement across multiple frames instead of guessing from finger count.</p>
+    </div>
+    <span class="pill">🧠 Sequence AI</span>
+  </div>
+  <div class="trainer-grid">
+    <div class="trainer-card">
+      <label for="trainSign">Choose a sign</label>
+      <select id="trainSign"></select>
+      <button id="trainButton" class="primary">📹 Record example</button>
+      <p id="trainStatus" class="trainer-status">Record 3–5 examples of each sign. During recording, perform the actual ISL movement naturally.</p>
+      <button id="eraseModel" class="danger-button">Clear my trained signs</button>
+    </div>
+    <div class="trainer-card">
+      <strong>Your training library</strong>
+      <p class="trainer-note">The model is saved only in this browser using local storage.</p>
+      <div id="trainCounts" class="train-counts"></div>
+    </div>
+  </div>
+</section>
+
+<section id="daily" class="daily-section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">DAILY PRACTICE</div>
+      <h2>Your 5-minute ISL practice</h2>
+      <p>Five phrases are selected each day. Reveal the answer, practice it, and mark yourself.</p>
+    </div>
+    <div class="pill">🔥 Daily</div>
+  </div>
+  <div id="dailyQuestion" class="daily-question"></div>
+</section>
+
+<section id="learn" class="learn-section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">LEARNING MODE</div>
+      <h2>Practice everyday phrases</h2>
+      <p>Choose a category and open any card to practice.</p>
+    </div>
+  </div>
+  <div id="filters" class="filters"></div>
+  <div id="cards" class="cards"></div>
+</section>
+
+<section id="practice" class="practice panel" hidden>
+  <div class="practice-content">
+    <div class="eyebrow">PRACTICE</div>
+    <h2 id="practiceTitle">Practice</h2>
+    <p id="practiceGloss"></p>
+    <div class="practice-actions">
+      <button id="practiceCamera" class="primary">📷 Practice with camera</button>
+      <button id="practiceSpeak">🔊 Hear phrase</button>
+      <button id="practiceClose">Close</button>
+    </div>
+  </div>
+</section>
+
+<section id="emergency" class="emergency-section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">QUICK COMMUNICATION</div>
+      <h2>Emergency phrases</h2>
+      <p>Tap a phrase to hear it aloud.</p>
+    </div>
+  </div>
+  <div id="emergencyGrid" class="emergency-grid"></div>
+</section>
+</main>
+
+<footer>
+  <strong>SignBridge</strong> · ISL student project · Camera processing is used for prototype recognition.
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
